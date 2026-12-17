@@ -1,0 +1,104 @@
+{
+  "experiment": "codetree-token-benchmark",
+  "date": "2026-12-17",
+  "model": "deepseek-flash",
+  "dshVersion": "0.3.0-rc.2",
+  "platform": "Windows Desktop",
+  "metric": "sum of assistant/message.data.usage over the session; totalTokens = inputTokens + cacheReadTokens + outputTokens",
+  "fixture": {
+    "description": "private C# review demo snapshot (not included in this repository)",
+    "projects": 9,
+    "csFiles": 79,
+    "types": 192,
+    "functionLeaves": 917,
+    "changedFiles": 4,
+    "changedLineRanges": 6,
+    "injectedErrors": 2,
+    "injectedWarnings": 1
+  },
+  "rounds": [
+    {
+      "round": 2,
+      "label": "controlled-primary",
+      "withPlugin": {
+        "session": "645ff147-84a9-4336-95b3-9a07bb2782e7",
+        "inputTokens": 8428,
+        "outputTokens": 3820,
+        "cacheReadTokens": 73472,
+        "totalTokens": 85720,
+        "steps": 3,
+        "toolCalls": 2,
+        "tools": {
+          "codetree_analyze": 2
+        },
+        "durationSeconds": 50.3
+      },
+      "withoutPlugin": {
+        "session": "bf33cf6d-6acc-4b87-b387-f597da3ced81",
+        "inputTokens": 51078,
+        "outputTokens": 11085,
+        "cacheReadTokens": 956672,
+        "totalTokens": 1018835,
+        "steps": 18,
+        "toolCalls": 17,
+        "tools": {
+          "ops_bash": 17
+        },
+        "durationSeconds": 113.6
+      },
+      "comparison": {
+        "totalTokensReductionPercent": 91.6,
+        "totalTokensRatio": 11.9,
+        "inputPlusOutputReductionPercent": 80.3,
+        "inputPlusOutputRatio": 5.1,
+        "inputReductionPercent": 83.5,
+        "cacheReadReductionPercent": 92.3,
+        "outputReductionPercent": 65.5,
+        "durationReductionPercent": 55.7
+      },
+      "notes": [
+        "Both groups used the same model, system prompt and tool schemas; only the tool-use constraints in the task prompt differed.",
+        "The without-plugin group built a temporary copy due to sandbox write restrictions and read the repository README, which contained previously recorded semantic edge counts."
+      ]
+    },
+    {
+      "round": 1,
+      "label": "directional-secondary",
+      "withPlugin": {
+        "session": "d709e85a-58eb-40a8-8fbd-df9337442822",
+        "inputTokens": 15926,
+        "outputTokens": 2100,
+        "cacheReadTokens": 89728,
+        "totalTokens": 107754,
+        "steps": 4,
+        "toolCalls": 3,
+        "tools": {
+          "codetree_analyze": 2,
+          "send_message": 1
+        },
+        "durationSeconds": 32.3
+      },
+      "withoutPlugin": {
+        "session": "a2c65c48-5ce8-4d97-a0b4-63f1e91f922e",
+        "inputTokens": 64330,
+        "outputTokens": 32006,
+        "cacheReadTokens": 1793408,
+        "totalTokens": 1889744,
+        "steps": 24,
+        "toolCalls": 37,
+        "tools": {
+          "ops_bash": 36,
+          "send_message": 1
+        },
+        "durationSeconds": 144.4
+      },
+      "comparison": {
+        "totalTokensRatio": 17.5,
+        "totalTokensReductionPercent": 94.3
+      },
+      "notes": [
+        "The first-round without-plugin session could read a leftover analysis.json and looped under a strict word-limit instruction; treat this round as directional only."
+      ]
+    }
+  ]
+}

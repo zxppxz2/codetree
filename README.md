@@ -96,6 +96,18 @@ dotnet publish codetree-cli/CodeTree.Cli.csproj -c Release -r win-x64 --self-con
 | 受影响叶子/测试/热点/环 | 静态调用图 | 确定/可能分档；测试映射为启发式 |
 | 死代码候选 | 零入边函数 | 启发式（XAML/事件/反射未连边，删除前需核实） |
 
+## Token 效率实测
+
+在同一个 C# Review 夹具、同一模型（`deepseek-flash`）和全新子代理会话中，使用 `codetree_analyze` 与只用普通 shell/文件工具相比：
+
+| 指标 | 有插件 | 无插件 | 差异 |
+|---|---:|---:|---:|
+| 总 token（input + cacheRead + output） | 85,720 | 1,018,835 | −91.6%（约 1/11.9） |
+| 模型步骤 | 3 | 18 | −83% |
+| 工具调用 | 2 | 17 | −88% |
+
+完整方法、轮次、原始数据与注意事项见 [docs/token-benchmark.md](docs/token-benchmark.md) 和 [docs/token-benchmark.json](docs/token-benchmark.json)。
+
 ## 已知限制
 
 - 目前仅支持 C#；C/C++ 尚未支持。
@@ -105,4 +117,4 @@ dotnet publish codetree-cli/CodeTree.Cli.csproj -c Release -r win-x64 --self-con
 
 ## License
 
-暂未添加开源许可证；如需要请自行补充（例如 MIT）。
+MIT License，见 [LICENSE](LICENSE)。

@@ -1,6 +1,7 @@
 {
   "name": "codetree-dsh-plugin",
-  "version": "0.2.0",
+  "version": "0.2.1",
+  "license": "MIT",
   "description": "CodeTree C# analysis for DeepSeek Harness: compiler diagnostics, Roslyn semantic call graph, git diff/impact, tests, hotspots, review state, plus read-only follow-up queries.",
   "type": "module",
   "main": "./index.js",
