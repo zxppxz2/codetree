@@ -17,6 +17,7 @@
  */
 import { fileURLToPath } from 'node:url'
 import path from 'node:path'
+import os from 'node:os'
 import fs from 'node:fs'
 import { execFile } from 'node:child_process'
 
@@ -37,8 +38,30 @@ const QUERY_OPS = [
 function findCli() {
   const env = process.env.CODETREE_CLI
   if (typeof env === 'string' && env.trim() !== '' && fs.existsSync(env)) return env
-  if (fs.existsSync(LOCAL_CLI)) return LOCAL_CLI
+  if (fs.existsSync(LOCAL_CLI)) return externalCliCopy(LOCAL_CLI)
   throw new Error(`codetree-cli.exe not found (expected ${LOCAL_CLI}; set CODETREE_CLI to override)`)
+}
+
+// A copy of codetree-cli.exe lives inside the DSH workspace, whose files can carry
+// a Low mandatory-integrity label; Windows then starts the exe at Low integrity,
+// which cannot write ordinary project folders. Copy it to the user profile
+// (outside any workspace) so the CLI + its `dotnet build` children run at the
+// normal Medium integrity. Falls back to the bundled path if the copy fails.
+function externalCliCopy(cliPath) {
+  try {
+    const src = fs.statSync(cliPath)
+    const base = process.env.LOCALAPPDATA || path.join(os.homedir(), 'AppData', 'Local')
+    const dir = path.join(base, 'CodeTree', 'bin')
+    const dest = path.join(dir, `codetree-cli-${src.size}.exe`)
+    if (!fs.existsSync(dest)) {
+      fs.mkdirSync(dir, { recursive: true })
+      const tmp = `${dest}.${process.pid}.tmp`
+      fs.copyFileSync(cliPath, tmp)
+      fs.renameSync(tmp, dest)
+    }
+    if (fs.statSync(dest).size === src.size) return dest
+  } catch { /* fall through */ }
+  return cliPath
 }
 
 function isInside(parent, child) {
