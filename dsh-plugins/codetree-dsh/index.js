@@ -181,8 +181,11 @@ function spawnWithChildProcess(argv, cwd, env, signal) {
   })
 }
 
-async function runCli(ctx, argv, cwd, signal) {
-  const env = { ...process.env, CODETREE_TMP: path.join(cwd, '.codetree', 'tmp') }
+async function runCli(ctx, argv, cwd, signal, tempBase = cwd) {
+  // Temp dir lives in the DSH session workspace, not under the analyzed root:
+  // a target tree can be read-only / ACL-restricted for .NET child processes
+  // (semantic indexing and dotnet build only need a writable TMP/TEMP).
+  const env = { ...process.env, CODETREE_TMP: path.join(tempBase, '.codetree', 'tmp') }
   const subprocess = ctx.get('subprocess')
   return subprocess && typeof subprocess.spawn === 'function'
     ? spawnWithService(subprocess, argv, cwd, env, signal)
@@ -390,7 +393,7 @@ export function apply(ctx) {
         // --build-log makes the CLI use the log instead of running a build; keep argv unambiguous.
       }
 
-      const result = await runCli(ctx, argv, root, exec.signal)
+      const result = await runCli(ctx, argv, root, exec.signal, sessionCwd)
       return finalizeResult(result, outPath, ANALYZE_TOOL)
     },
   }), 'codetree: analyze tool')

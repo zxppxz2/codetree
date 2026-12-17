@@ -99,6 +99,7 @@
 
 - 需要 .NET 10 SDK（构建与 MSBuild 引用查询）与 `git`（diff；非 git 工程跳过）。内置 `codetree-cli.exe` 为自包含单文件，不需要另装 .NET 运行时（构建仍调用本机 dotnet SDK）。
 - C# 工程在 DSH 会话工作区之外时，沙箱可能禁止向工程写入（构建失败）：可把工程根作为会话工作区，或用 `build: false`，或先在别处构建后用 `buildLog` + `buildExitCode` 传入；`out` 默认退回会话工作区，临时目录也在会话工作区。
+- 临时目录固定使用 DSH 会话工作区的 `.codetree/tmp`（不是目标工程目录），所以目标工程对 .NET 进程只读或 ACL 受限时，语义图仍可分析；`build: true` 仍需要工程目录可写，否则请用 `build: false` 或 `buildLog`。
 - 委托调用（`DelegateInvoke`）、外部库、反射、`dynamic`、XAML/事件挂接不在精确图里：委托调用计入未解析并保存调用点；方法组转换已尽量补成 `delegate` 可能边；未建边不等于不存在调用。
 - 测试识别、死代码、热点与影响都是**静态调用图口径**，不代表运行时行为；死代码候选尤其要核实 XAML/反射/事件/外部入口。
 - C/C++ 暂未支持；图形界面仍由 `CodeTree.Wpf.exe` 单独提供（未注册为 DSH Client 插件）。
