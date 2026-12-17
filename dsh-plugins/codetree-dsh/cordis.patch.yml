@@ -1,0 +1,4 @@
+- insert:
+    - id: codetree
+      name: 'codetree-dsh-plugin'
+      config: {}

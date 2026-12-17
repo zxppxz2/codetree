@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>CodeTree.Wpf</RootNamespace>
+    <AssemblyName>CodeTree.Wpf</AssemblyName>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- 共享分析核心：归属树 / 编译诊断 / 语义调用图 / 影响分析 / git diff / review 状态 -->
+    <ProjectReference Include="..\codetree-core\CodeTree.Core.csproj" />
+  </ItemGroup>
+</Project>

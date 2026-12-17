@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="codetree-core/CodeTree.Core.csproj" />
+  <Project Path="codetree-cli/CodeTree.Cli.csproj" />
+  <Project Path="codetree/CodeTree.csproj" />
+  <Project Path="codetree-wpf/CodeTree.Wpf.csproj" />
+</Solution>

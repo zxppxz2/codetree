@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CodeTree</title>
+<style>
+:root{
+  --bg:#f3f5f8; --pane:#ffffff; --line:#e4e8ee; --line2:#eef1f5; --text:#1c2430; --muted:#6b7787;
+  --err:#cf222e; --err-bg:#ffebe9; --warn:#9a6700; --warn-bg:#fff8c5; --imp:#bc4c00; --imp-bg:#fff1e5;
+  --ok:#1a7f37; --ok-bg:#e6f4ea; --blue:#0969da; --blue-bg:#ddf4ff; --hit:#ffdcc2;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  font:13px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei UI","Microsoft YaHei",system-ui,sans-serif;
+  color:var(--text);background:var(--bg);display:flex;flex-direction:column;overflow:hidden;
+}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Consolas,"Cascadia Mono",monospace}
+
+/* ── header ── */
+header{background:var(--pane);border-bottom:1px solid var(--line);flex:none}
+.hrow{display:flex;align-items:center;gap:12px;padding:8px 14px;flex-wrap:wrap}
+.hrow.h1{border-bottom:1px solid var(--line2)}
+.brand{display:flex;align-items:center;gap:8px}
+.logo{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:6px;background:#1c2430;color:#fff;font-size:14px}
+.bname{font-weight:700;font-size:15px;letter-spacing:.2px}
+.sub{color:var(--muted);font-size:12px}
+.dswrap{display:flex;align-items:center;gap:8px;margin-left:18px;min-width:0}
+.dstitle{font-weight:600;font-size:14px}
+.dsnote{font-size:11px;color:#8a5a00;background:#fff3cd;border:1px solid #f0d58a;border-radius:10px;padding:1px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:340px}
+.build{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12px;flex-wrap:wrap}
+.bb{font-weight:600;border-radius:10px;padding:2px 9px;white-space:nowrap}
+.bb-ok{color:var(--ok);background:var(--ok-bg)}
+.bb-bad{color:var(--err);background:var(--err-bg)}
+.bb-neutral{color:var(--muted);background:#eff2f5}
+.stats{display:flex;gap:6px;flex-wrap:wrap}
+.stat{display:inline-flex;align-items:baseline;gap:5px;border:1px solid var(--line);border-radius:7px;padding:2px 8px;background:#fbfcfd}
+.stat .sv{font-weight:700;font-variant-numeric:tabular-nums}
+.stat .sk{font-size:11px;color:var(--muted)}
+.stat.err{border-color:#f2b8bc;background:var(--err-bg)}
+.stat.err .sv{color:var(--err)}
+.stat.warn{border-color:#ecd98a;background:var(--warn-bg)}
+.stat.warn .sv{color:var(--warn)}
+.stat.imp{border-color:#f3c39e;background:var(--imp-bg)}
+.stat.imp .sv{color:var(--imp)}
+.legend{display:flex;gap:12px;align-items:center;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-left:auto}
+.legend>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.lg-note{color:#98a2b0}
+.searchwrap{display:flex;align-items:center;gap:8px;flex:1;min-width:240px}
+#search{flex:1;max-width:420px;height:28px;padding:0 10px;border:1px solid var(--line);border-radius:6px;font:inherit;background:#fbfcfd;outline:none}
+#search:focus{border-color:#7db4f0;box-shadow:0 0 0 3px rgba(9,105,218,.12);background:#fff}
+.searchinfo{font-size:11px;color:var(--muted);white-space:nowrap}
+button{height:28px;padding:0 11px;border:1px solid var(--line);border-radius:6px;background:#fff;font:inherit;color:var(--text);cursor:pointer;white-space:nowrap}
+button:hover{background:#f2f5f9;border-color:#cfd6df}
+button:active{background:#e9eef4}
+
+/* ── layout ── */
+main{flex:1;display:flex;min-height:0}
+#treePane{flex:1;min-width:0;display:flex;flex-direction:column;background:var(--pane)}
+.treehead{flex:none;display:flex;align-items:center;gap:10px;padding:6px 14px;border-bottom:1px solid var(--line2);font-size:11px;color:var(--muted);background:#fafbfc}
+.treehead b{color:var(--text);font-weight:600}
+#tree{flex:1;overflow:auto;padding:6px 0 20px}
+#side{width:430px;flex:none;border-left:1px solid var(--line);background:#fbfcfd;display:flex;flex-direction:column;min-height:0}
+#detail{flex:1;overflow:auto;padding:16px 18px 30px}
+
+/* ── tree ── */
+.n>.kids{display:none;margin-left:15px;border-left:1px solid var(--line2);padding-left:3px}
+.n.open>.kids{display:block}
+.row{display:flex;align-items:center;gap:6px;min-height:25px;padding:1px 10px 1px 4px;border-left:3px solid transparent;white-space:nowrap;cursor:default;position:relative}
+.row:hover{background:#f1f5f9}
+.row.major .nm{font-weight:600}
+.row.st-err{background:var(--err-bg);border-left-color:var(--err)}
+.row.st-warn{background:var(--warn-bg);border-left-color:var(--warn)}
+.row.st-imp{background:var(--imp-bg);border-left-color:var(--imp)}
+.row.hit{background:var(--hit)!important}
+.row.sel{box-shadow:inset 0 0 0 2px var(--blue);z-index:1}
+.row.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{box-shadow:inset 0 0 0 3px #0969da,0 0 0 6px rgba(9,105,218,.35)}100%{box-shadow:inset 0 0 0 2px var(--blue)}}
+.caret{width:15px;text-align:center;color:#8a95a3;font-size:11px;flex:none;cursor:pointer;user-select:none}
+.kind{flex:none;font:10px/15px ui-monospace,Consolas,monospace;letter-spacing:.2px;border-radius:3px;padding:0 4px;color:#57606a;background:#eef1f4;text-transform:uppercase}
+.k-project{color:#0550ae;background:#ddf4ff;font-weight:700}
+.k-file{color:#57606a;background:#eaeef2}
+.k-type{color:#6639ba;background:#fbefff}
+.k-member{color:#116329;background:#dafbe1}
+.k-folder{color:#6e7781;background:#f3f4f6;font-weight:400}
+.k-solution{color:#fff;background:#24292f;font-weight:700}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;flex:none;background:var(--ok)}
+.d-err{background:var(--err)!important}
+.d-warn{background:#c69026!important}
+.d-imp{background:var(--imp)!important}
+.d-ok{background:#57ab5a!important}
+.nm{overflow:hidden;text-overflow:ellipsis;max-width:620px}
+.b{flex:none;font:11px/17px ui-monospace,Consolas,monospace;border-radius:9px;padding:0 6px;white-space:nowrap}
+.b.err{color:var(--err);background:#ffd7d5}
+.b.warn{color:var(--warn);background:#f5e7a6}
+.b.imp{color:var(--imp);background:#ffe0c7}
+
+/* ── side ── */
+#detail h2{margin:0 0 8px;font-size:16px;line-height:1.35;word-break:break-word;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#detail h3{margin:18px 0 6px;font-size:12px;font-weight:700;color:#3b4756;letter-spacing:.2px}
+#detail h3:first-child{margin-top:0}
+.path{font:12px/1.5 ui-monospace,Consolas,monospace;color:#3b4756;word-break:break-all;margin-bottom:2px}
+.muted{color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin:4px 0}
+.callout{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.65;color:#364150}
+.okbox{margin:8px 0;padding:8px 11px;border-radius:7px;background:var(--ok-bg);color:var(--ok);font-size:12px}
+.warnbox{margin:8px 0;padding:8px 11px;border-radius:7px;background:var(--imp-bg);color:#953800;font-size:12px;border:1px solid #f3c39e}
+.kv{display:grid;grid-template-columns:72px 1fr;gap:3px 8px;font-size:12px;margin:8px 0 4px}
+.kv span{color:var(--muted)}
+.kv code{color:#364150;word-break:break-all}
+.sig{margin:8px 0;padding:8px 10px;background:#f1f4f8;border:1px solid var(--line);border-radius:6px;font-size:11px;white-space:pre-wrap;word-break:break-word;color:#364150}
+.diag{margin:6px 0;padding:7px 9px;border-radius:6px;border-left:3px solid;font-size:12px;line-height:1.55;word-break:break-word}
+.diag.d-err{background:var(--err-bg);border-color:var(--err)}
+.diag.d-warn{background:var(--warn-bg);border-color:#c69026}
+.diag b{font-family:ui-monospace,Consolas,monospace;font-size:11px;margin-right:4px}
+.diag .iloc{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--muted);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}
+.chip{font-size:11px;border-radius:10px;padding:2px 8px;background:#eef1f5;color:#3b4756;white-space:nowrap}
+.chip.c-err{background:var(--err-bg);color:var(--err);font-weight:600}
+.chip.c-imp{background:var(--imp-bg);color:var(--imp);font-weight:600}
+.chip.c-ok{background:var(--ok-bg);color:var(--ok)}
+.list{display:flex;flex-direction:column;gap:1px;margin-top:4px}
+.item{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:5px;cursor:pointer;min-height:25px;font-size:12px}
+.item:hover{background:#e8eff8}
+.item .kind{font-size:9px;line-height:14px}
+.item .iname{font-family:ui-monospace,Consolas,monospace;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:60px;flex:0 1 auto}
+.item .iloc{margin-left:auto;color:#98a2b0;font-size:10.5px;font-family:ui-monospace,Consolas,monospace;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:55%;flex:none}
+.foot-note{margin-top:18px;padding-top:10px;border-top:1px dashed var(--line);font-size:11px;color:#8b95a3;line-height:1.65}
+@media (max-width:1150px){ #side{width:350px} .lg-note{display:none} .nm{max-width:340px} }
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow h1">
+    <div class="brand"><span class="logo">▣</span><span class="bname">CodeTree</span><span class="sub">骨架树 · 编译诊断 · 影响分析</span></div>
+    <div class="dswrap"><span id="dsTitle" class="dstitle"></span><span id="dsNote" class="dsnote" style="display:none"></span></div>
+    <div id="buildBadge" class="build"></div>
+  </div>
+  <div class="hrow h2">
+    <div id="stats" class="stats"></div>
+    <div class="legend">
+      <span><i class="dot d-err"></i>错误（根因）</span>
+      <span><i class="dot d-warn"></i>警告</span>
+      <span><i class="dot d-imp"></i>受影响（反向可达）</span>
+      <span><i class="dot d-ok"></i>正常</span>
+      <span class="lg-note">调用边 ≈ 语法级名字匹配，影响范围是静态近似</span>
+    </div>
+  </div>
+  <div class="hrow h3">
+    <div class="searchwrap"><input id="search" type="search" placeholder="搜索函数 / 类型 / 文件（输入即搜）" autocomplete="off"><span id="searchInfo" class="searchinfo"></span></div>
+    <button id="btnErr" title="展开所有错误所在路径">展开错误路径</button>
+    <button id="btnAll" title="展开整棵树">全部展开</button>
+    <button id="btnNone" title="折叠到项目/目录/文件层级">折叠到枝干</button>
+  </div>
+</header>
+<main>
+  <section id="treePane">
+    <div class="treehead"><b>工程骨架</b><span>主干（解决方案/项目）→ 枝干（目录/文件/类型）→ 叶子（函数）</span><span id="treeHint" style="margin-left:auto"></span></div>
+    <div id="tree"></div>
+  </section>
+  <aside id="side"><div id="detail"></div></aside>
+</main>
+<script>
+const DATA = /*__DATA__*/null;
+(function () {
+  'use strict';
+  const $ = s => document.querySelector(s);
+  const byId = new Map(DATA.nodes.map(n => [n.id, n]));
+  const childrenOf = n => (n.children || []).map(id => byId.get(id));
+  const kindLabel = { solution: 'SOL', project: 'PROJ', folder: 'DIR', file: 'FILE', type: 'TYPE', member: 'FN' };
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  // ── call graph adjacency (leaf -> leaf, approximate) ──
+  const fwd = new Map(), rev = new Map();
+  for (const e of (DATA.edges || [])) {
+    const a = e[0], b = e[1];
+    if (!fwd.has(a)) fwd.set(a, []); fwd.get(a).push(b);
+    if (!rev.has(b)) rev.set(b, []); rev.get(b).push(a);
+  }
+  // ── project references (referencing -> referenced) ──
+  const projOut = new Map(), projIn = new Map();
+  for (const e of (DATA.projectRefs || [])) {
+    const a = e[0], b = e[1];
+    if (!projOut.has(a)) projOut.set(a, []); projOut.get(a).push(b);
+    if (!projIn.has(b)) projIn.set(b, []); projIn.get(b).push(a);
+  }
+
+  function reverseReach(id) {
+    const seen = new Set(), q = [id];
+    while (q.length) {
+      const cur = q.pop();
+      const callers = rev.get(cur);
+      if (!callers) continue;
+      for (const c of callers) { if (c !== id && !seen.has(c)) { seen.add(c); q.push(c); } }
+    }
+    return seen;
+  }
+  function collectLeavesOf(id) {
+    const out = [], stack = [id];
+    while (stack.length) {
+      const n = byId.get(stack.pop());
+      if (n.kind === 'member') { out.push(n); continue; }
+      for (let i = n.children.length - 1; i >= 0; i--) stack.push(n.children[i]);
+    }
+    return out;
+  }
+  function statusOf(n) {
+    const hasErr = (n.diags || []).some(d => d.sev === 'error');
+    if (n.kind === 'member') {
+      if (hasErr) return 'err';
+      if ((n.diags || []).some(d => d.sev === 'warning')) return 'warn';
+      if (n.impacted) return 'imp';
+      return 'ok';
+    }
+    if (n.err > 0) return 'err';
+    if (n.projImp) return 'imp';
+    if (n.impCount > 0) return 'imp';
+    if (n.warn > 0) return 'warn';
+    return 'ok';
+  }
+  function sortNodes(ids) {
+    return ids.slice().sort((a, b) => {
+      const x = byId.get(a), y = byId.get(b);
+      return String(x.project || '').localeCompare(String(y.project || '')) ||
+        String(x.file || '').localeCompare(String(y.file || '')) || (x.line || 0) - (y.line || 0);
+    });
+  }
+
+  // ── header ──
+  function renderHeader() {
+    const m = DATA.meta, s = m.stats, b = m.build;
+    document.title = m.title + ' · CodeTree';
+    $('#dsTitle').textContent = m.title;
+    if (m.note) { const el = $('#dsNote'); el.textContent = m.note; el.style.display = 'inline-flex'; el.title = m.note; }
+    const bb = $('#buildBadge');
+    let bh;
+    if (!b.ran) bh = `<span class="bb bb-neutral">未运行构建</span><span class="muted">${esc(b.command || '')}</span>`;
+    else bh = `<span class="bb ${b.ok ? 'bb-ok' : 'bb-bad'}">${b.ok ? '✓ 构建成功' : '✕ 构建失败'}${b.external ? '（日志）' : ''}</span><span class="muted">exit ${b.exitCode}${b.external ? '' : ' · ' + (b.ms / 1000).toFixed(1) + 's'} · ${esc(b.command || '')}</span>`;
+    bb.innerHTML = bh;
+    const items = [
+      ['项目', s.projects], ['文件', s.files], ['类型', s.types], ['函数叶子', s.members], ['调用边 ≈', s.edges],
+      ['错误', s.errors, s.errors ? 'err' : ''], ['警告', s.warnings, s.warnings ? 'warn' : ''],
+      ['受影响叶子', s.impacted, s.impacted ? 'imp' : ''], ['受影响项目', s.impactedProjects, s.impactedProjects ? 'imp' : '']
+    ];
+    $('#stats').innerHTML = items.map(([k, v, c]) => `<span class="stat ${c || ''}"><span class="sv">${v}</span><span class="sk">${k}</span></span>`).join('');
+    const th = $('#treeHint');
+    th.textContent = m.root + '  ·  ' + m.solution;
+    th.title = m.root + '  ·  ' + m.solution;
+  }
+
+  // ── tree DOM ──
+  const treeEl = $('#tree'), detailEl = $('#detail');
+  const wrapEls = new Map(), rowEls = new Map(), caretEls = new Map();
+  const expanded = new Set();
+  let selectedId = null, hitIds = [], searchMode = false;
+
+  function badgeEl(text, cls, title) {
+    const b = document.createElement('span'); b.className = 'b ' + cls; b.textContent = text; b.title = title; return b;
+  }
+  function buildTreeDom() {
+    function rec(id) {
+      const n = byId.get(id);
+      const wrap = document.createElement('div'); wrap.className = 'n'; wrap.dataset.id = n.id;
+      const row = document.createElement('div'); row.className = 'row'; row.dataset.id = n.id;
+      const st = statusOf(n);
+      if (st !== 'ok') row.classList.add('st-' + st);
+      if (n.kind === 'solution' || n.kind === 'project') row.classList.add('major');
+      const caret = document.createElement('span'); caret.className = 'caret'; caret.textContent = n.children.length ? '▸' : '';
+      row.appendChild(caret);
+      const kt = document.createElement('span'); kt.className = 'kind k-' + n.kind; kt.textContent = kindLabel[n.kind] || n.kind;
+      row.appendChild(kt);
+      const dot = document.createElement('span'); dot.className = 'dot d-' + st; row.appendChild(dot);
+      const nm = document.createElement('span'); nm.className = 'nm'; nm.textContent = n.name;
+      nm.title = n.full + (n.file ? '\n' + n.file + (n.line ? ':' + n.line : '') : '') + (n.sig ? '\n' + n.sig : '');
+      row.appendChild(nm);
+      if (n.err > 0) row.appendChild(badgeEl('✕ ' + n.err, 'err', '子树内错误数'));
+      if (n.warn > 0) row.appendChild(badgeEl('⚠ ' + n.warn, 'warn', '子树内警告数'));
+      if (n.kind === 'member' && n.impacted) row.appendChild(badgeEl('▲ 受影响', 'imp', '被错误叶子的调用链波及（静态近似）'));
+      else if (n.impCount > 0) row.appendChild(badgeEl('▲ ' + n.impCount, 'imp', '子树内受影响的叶子数'));
+      if (n.projImp) row.appendChild(badgeEl('▲ 依赖失败', 'imp', '引用了构建失败的项目'));
+      wrap.appendChild(row);
+      const kids = document.createElement('div'); kids.className = 'kids';
+      if (n.children.length) for (const c of n.children) kids.appendChild(rec(c));
+      wrap.appendChild(kids);
+      wrapEls.set(n.id, wrap); rowEls.set(n.id, row); caretEls.set(n.id, caret);
+      return wrap;
+    }
+    treeEl.appendChild(rec(DATA.nodes[0].id));
+  }
+  function applyExpanded() {
+    for (const [id, wrap] of wrapEls) {
+      const open = expanded.has(id);
+      wrap.classList.toggle('open', open);
+      const c = caretEls.get(id);
+      if (byId.get(id).children.length) c.textContent = open ? '▾' : '▸';
+    }
+  }
+  function setOpen(id, open) {
+    if (open) expanded.add(id); else expanded.delete(id);
+    const wrap = wrapEls.get(id); if (wrap) wrap.classList.toggle('open', open);
+    const c = caretEls.get(id);
+    if (c && byId.get(id).children.length) c.textContent = open ? '▾' : '▸';
+  }
+
+  // ── detail rendering ──
+  function diagHtml(d) {
+    return `<div class="diag ${d.sev === 'error' ? 'd-err' : 'd-warn'}"><b>${esc(d.code)}</b>${esc(d.msg)}${d.line ? ` <span class="iloc">L${d.line}:${d.col}</span>` : ''}</div>`;
+  }
+  function diagSection(title, diags) {
+    if (!diags || !diags.length) return '';
+    return `<h3>${title}（${diags.length}）</h3>` + diags.map(diagHtml).join('');
+  }
+  function listItem(id) {
+    const n = byId.get(id); if (!n) return '';
+    const st = statusOf(n);
+    const extra = n.kind === 'member' && n.impacted ? '<span class="b imp">▲</span>' : '';
+    return `<div class="item" data-goto="${id}"><span class="dot d-${st}"></span><span class="kind k-${n.kind}">${kindLabel[n.kind] || n.kind}</span><span class="iname">${esc(n.name)}</span>${extra}<span class="iloc">${esc(n.file || '')}${n.line ? ':' + n.line : ''}</span></div>`;
+  }
+  function listItems(ids) {
+    if (!ids || !ids.length) return '';
+    return '<div class="list">' + ids.map(listItem).join('') + '</div>';
+  }
+  function overview() {
+    const m = DATA.meta, b = m.build;
+    const errNodes = DATA.nodes.filter(n => (n.diags || []).some(d => d.sev === 'error'));
+    const warnNodes = DATA.nodes.filter(n => (n.diags || []).some(d => d.sev === 'warning'));
+    const impLeaves = DATA.nodes.filter(n => n.kind === 'member' && n.impacted);
+    const impProj = DATA.nodes.filter(n => n.kind === 'project' && n.projImp);
+    let h = '<h2>工程概览</h2>';
+    h += `<div class="kv"><span>根目录</span><code>${esc(m.root)}</code><span>解决方案</span><code>${esc(m.solution)}</code><span>生成时间</span><code>${esc(m.generatedAt)}</code><span>构建</span><code>${esc(b.command || '')}${b.ran ? ` → exit ${b.exitCode}, ${(b.ms / 1000).toFixed(1)}s` : ''}</code></div>`;
+    h += `<div class="callout"><b>怎么看：</b>主干（解决方案/项目）逐级展开为枝干（目录/文件/类型）和叶子（函数）。<span style="color:var(--err);font-weight:600">红=自身有错误诊断</span>；<span style="color:var(--warn);font-weight:600">黄=警告</span>；<span style="color:var(--imp);font-weight:600">橙=受影响叶子</span>（沿调用关系反向可达，静态近似）。<br>点击任意枝干/叶子，右侧显示诊断、调用者/被调用者、影响范围；默认已展开全部错误路径。折叠的枝干上带 ✕/⚠/▲ 计数。</div>`;
+    if (errNodes.length) h += `<h3>错误节点（${errNodes.length}）</h3>` + listItems(errNodes.map(n => n.id));
+    else h += '<div class="okbox">✓ 本次构建没有错误。</div>';
+    if (impProj.length) h += `<h3>受影响项目（${impProj.length}）</h3>` + listItems(impProj.map(n => n.id));
+    if (impLeaves.length) h += `<h3>受影响叶子（${impLeaves.length}）</h3>` + listItems(sortNodes(impLeaves.map(n => n.id)).slice(0, 150)) + (impLeaves.length > 150 ? '<div class="hint">仅显示前 150 个</div>' : '');
+    if (warnNodes.length) h += `<h3>警告节点（${warnNodes.length}）</h3>` + listItems(warnNodes.map(n => n.id));
+    h += `<div class="foot-note">调用图 ≈ 用 Roslyn 语法树做的名字匹配（方法名 + 接收者/类型名，未做完整语义绑定；重载、虚调用、委托、函数指针不作区分），仅用于原型演示“影响范围”。<br>归属树（项目/目录/文件/类型/函数）、源码位置与编译诊断来自真实工程与真实 <code>dotnet build</code>。</div>`;
+    return h;
+  }
+  function leafDetail(n) {
+    const diags = n.diags || [];
+    const callers = rev.get(n.id) || [];
+    const callees = fwd.get(n.id) || [];
+    const reach = sortNodes([...reverseReach(n.id)]);
+    const hasErr = diags.some(d => d.sev === 'error');
+    let h = `<h2><span class="kind k-member">FN</span><span>${esc(n.name)}</span></h2>`;
+    h += `<div class="path">${esc(n.full)}</div>`;
+    h += `<div class="path muted">${esc(n.file || '')}${n.line ? ':' + n.line : ''}${n.endLine && n.endLine !== n.line ? '–' + n.endLine : ''} · ${esc(n.project || '')}</div>`;
+    if (n.sig) h += `<pre class="sig">${esc(n.sig)}</pre>`;
+    h += diagSection('诊断', diags);
+    h += `<div class="chips"><span class="chip ${hasErr ? 'c-err' : (n.impacted ? 'c-imp' : 'c-ok')}">${hasErr ? '✕ 错误根因' : (n.impacted ? '▲ 受影响' : '● 无自有错误')}</span><span class="chip">直接调用者 ${callers.length}</span><span class="chip">直接调用 ${callees.length}</span><span class="chip">反向可达 ${reach.length}</span></div>`;
+    h += `<h3>${hasErr ? '受影响的叶子（出错会波及）' : '受影响的叶子（若此叶变动可能波及）'} · ${reach.length}</h3>`;
+    h += reach.length ? (listItems(reach.slice(0, 200)) + (reach.length > 200 ? '<div class="hint">仅显示前 200 个</div>' : '')) : '<div class="hint">没有其它叶子（直接或间接）调用它。</div>';
+    h += `<h3>它调用（≈ ${callees.length}）</h3>` + (callees.length ? listItems(sortNodes(callees)) : '<div class="hint">无 / 未匹配到工程内函数。</div>');
+    h += `<h3>谁调用它（≈ ${callers.length}）</h3>` + (callers.length ? listItems(sortNodes(callers)) : '<div class="hint">无 / 未匹配到工程内函数。</div>');
+    return h;
+  }
+  function branchDetail(n) {
+    const leaves = collectLeavesOf(n.id);
+    const errLeaves = leaves.filter(x => (x.diags || []).some(d => d.sev === 'error'));
+    const warnLeaves = leaves.filter(x => (x.diags || []).some(d => d.sev === 'warning'));
+    const impLeaves = leaves.filter(x => x.impacted);
+    let h = `<h2><span class="kind k-${n.kind}">${kindLabel[n.kind] || n.kind}</span><span>${esc(n.name)}</span></h2>`;
+    h += `<div class="path">${esc(n.full)}</div>`;
+    h += `<div class="chips"><span class="chip ${n.err ? 'c-err' : 'c-ok'}">${n.err ? '✕ 错误 ' + n.err : '● 无错误'}</span><span class="chip">警告 ${n.warn}</span><span class="chip ${n.impCount ? 'c-imp' : ''}">受影响叶子 ${n.impCount}</span><span class="chip">叶子总数 ${n.leafCount}</span></div>`;
+    h += diagSection('本节点诊断', n.diags);
+    if (n.projImp) h += '<div class="warnbox">▲ 该项目引用了构建失败的项目，因此也会构建失败（被动受影响）。</div>';
+    if (n.kind === 'project') {
+      const refs = projOut.get(n.id) || [];
+      const users = projIn.get(n.id) || [];
+      h += `<h3>依赖的项目（${refs.length}）</h3>` + (refs.length ? listItems(refs) : '<div class="hint">无项目引用。</div>');
+      h += `<h3>引用它的项目（${users.length}）</h3>` + (users.length ? listItems(users) : '<div class="hint">无。</div>');
+    }
+    if (errLeaves.length) h += `<h3>错误叶子（${errLeaves.length}）</h3>` + listItems(sortNodes(errLeaves.map(x => x.id)).slice(0, 150)) + (errLeaves.length > 150 ? '<div class="hint">仅显示前 150 个</div>' : '');
+    if (impLeaves.length) h += `<h3>受影响叶子（${impLeaves.length}）</h3>` + listItems(sortNodes(impLeaves.map(x => x.id)).slice(0, 150)) + (impLeaves.length > 150 ? '<div class="hint">仅显示前 150 个</div>' : '');
+    if (warnLeaves.length) h += `<h3>警告叶子（${warnLeaves.length}）</h3>` + listItems(sortNodes(warnLeaves.map(x => x.id)).slice(0, 80)) + (warnLeaves.length > 80 ? '<div class="hint">仅显示前 80 个</div>' : '');
+    if (!errLeaves.length && !impLeaves.length && !(n.diags || []).length && !n.projImp) h += '<div class="okbox">这个枝干下没有错误，也没有被波及的叶子。</div>';
+    return h;
+  }
+  function renderDetail(id) {
+    if (id == null) { detailEl.innerHTML = overview(); return; }
+    const n = byId.get(id);
+    detailEl.innerHTML = n.kind === 'member' ? leafDetail(n) : branchDetail(n);
+    detailEl.scrollTop = 0;
+  }
+
+  // ── selection & impact highlight ──
+  function applyHit() {
+    for (const id of hitIds) { const r = rowEls.get(id); if (r) r.classList.remove('hit'); }
+    hitIds = [];
+    if (selectedId == null) return;
+    const n = byId.get(selectedId);
+    if (n.kind !== 'member') return;
+    for (const id of reverseReach(selectedId)) {
+      if (id === selectedId) continue;
+      const r = rowEls.get(id);
+      if (r) { r.classList.add('hit'); hitIds.push(id); }
+    }
+  }
+  function select(id) {
+    if (selectedId != null) { const prev = rowEls.get(selectedId); if (prev) prev.classList.remove('sel'); }
+    selectedId = id;
+    const row = rowEls.get(id); if (row) row.classList.add('sel');
+    renderDetail(id);
+    applyHit();
+  }
+  function navigateTo(id) {
+    searchMode = false;
+    let p = byId.get(id).parent;
+    while (p >= 0) { expanded.add(p); p = byId.get(p).parent; }
+    const n = byId.get(id);
+    if (n.children && n.children.length) expanded.add(id);
+    applyExpanded();
+    select(id);
+    const r = rowEls.get(id);
+    if (r) {
+      r.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      r.classList.remove('flash');
+      void r.offsetWidth;
+      r.classList.add('flash');
+      setTimeout(() => r.classList.remove('flash'), 1300);
+    }
+  }
+
+  // ── events ──
+  treeEl.addEventListener('click', e => {
+    const row = e.target.closest('.row');
+    if (!row) return;
+    const id = Number(row.dataset.id);
+    const n = byId.get(id);
+    if (e.target.closest('.caret')) {
+      if (n.children.length) setOpen(id, !expanded.has(id));
+      return;
+    }
+    select(id);
+    if (n.children.length) setOpen(id, !expanded.has(id));
+  });
+  detailEl.addEventListener('click', e => {
+    const item = e.target.closest('[data-goto]');
+    if (item) navigateTo(Number(item.dataset.goto));
+  });
+  const searchEl = $('#search'), searchInfo = $('#searchInfo');
+  let searchTimer = 0;
+  function doSearch() {
+    const q = searchEl.value.trim().toLowerCase();
+    if (q.length < 2) {
+      searchInfo.textContent = '';
+      if (searchMode) { searchMode = false; renderDetail(selectedId); }
+      return;
+    }
+    searchMode = true;
+    const prio = { member: 0, type: 1, file: 2, folder: 3, project: 4 };
+    const all = DATA.nodes.filter(n => n.id !== DATA.nodes[0].id &&
+      ((n.name || '').toLowerCase().includes(q) || (n.full || '').toLowerCase().includes(q)));
+    all.sort((a, b) => (prio[a.kind] ?? 9) - (prio[b.kind] ?? 9) ||
+      String(a.project || '').localeCompare(String(b.project || '')) || String(a.name).localeCompare(String(b.name)));
+    const total = all.length, hits = all.slice(0, 120);
+    searchInfo.textContent = total ? `${total} 个匹配${total > 120 ? '（显示前 120）' : ''}` : '无匹配';
+    detailEl.innerHTML = `<h2>搜索 “${esc(q)}”</h2>` + (hits.length ? listItems(hits.map(n => n.id)) : '<div class="hint">换个关键词试试（支持函数名、类名、文件名、路径）。</div>');
+    detailEl.scrollTop = 0;
+  }
+  searchEl.addEventListener('input', () => { clearTimeout(searchTimer); searchTimer = setTimeout(doSearch, 150); });
+  $('#btnErr').addEventListener('click', () => {
+    expanded.clear();
+    for (const n of DATA.nodes) if (n.kind === 'solution' || n.kind === 'project' || n.kind === 'folder') expanded.add(n.id);
+    for (const n of DATA.nodes) if ((n.diags || []).some(d => d.sev === 'error')) {
+      let p = n.id; while (p >= 0) { expanded.add(p); p = byId.get(p).parent; }
+    }
+    applyExpanded();
+  });
+  $('#btnAll').addEventListener('click', () => {
+    for (const n of DATA.nodes) if (n.children.length) expanded.add(n.id);
+    applyExpanded();
+  });
+  $('#btnNone').addEventListener('click', () => {
+    expanded.clear();
+    expanded.add(DATA.nodes[0].id);
+    for (const n of DATA.nodes) if (n.kind === 'project' || n.kind === 'folder') expanded.add(n.id);
+    applyExpanded();
+  });
+
+  // ── init ──
+  renderHeader();
+  buildTreeDom();
+  for (const n of DATA.nodes) if (n.kind === 'solution' || n.kind === 'project' || n.kind === 'folder') expanded.add(n.id);
+  for (const n of DATA.nodes) if ((n.diags || []).some(d => d.sev === 'error')) {
+    let p = n.id; while (p >= 0) { expanded.add(p); p = byId.get(p).parent; }
+  }
+  applyExpanded();
+  renderDetail(null);
+  const m0 = /^#n(\d+)$/.exec(location.hash || '');
+  if (m0 && byId.has(Number(m0[1]))) navigateTo(Number(m0[1]));
+})();
+</script>
+</body>
+</html>

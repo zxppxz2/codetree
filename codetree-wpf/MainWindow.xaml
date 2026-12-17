@@ -1,0 +1,287 @@
+<Window x:Class="CodeTree.Wpf.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CodeTree.Wpf"
+        Title="CodeTree · C# 工程地图"
+        Width="1560" Height="960" MinWidth="1100" MinHeight="700"
+        WindowStartupLocation="CenterScreen"
+        Background="#F3F5F8" FontFamily="Microsoft YaHei UI"
+        UseLayoutRounding="True">
+    <Window.Resources>
+        <Style x:Key="FlatBtn" TargetType="Button">
+            <Setter Property="Background" Value="White"/>
+            <Setter Property="BorderBrush" Value="#D0D7DE"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#1C2430"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="10,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#F0F4F8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#E6ECF3"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="PrimaryBtn" TargetType="Button">
+            <Setter Property="Background" Value="#0969DA"/>
+            <Setter Property="BorderBrush" Value="#0969DA"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Padding" Value="14,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#0860C4"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#0550AE"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Opacity" Value="0.5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="LinkBtn" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="#0969DA"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontSize" Value="11.5"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#EAF2FC"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="ListItem" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="5,3"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="4" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#E8EFF8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style TargetType="TextBox">
+            <Setter Property="Height" Value="30"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="Padding" Value="8,0,8,0"/>
+            <Setter Property="Background" Value="#F6F8FA"/>
+            <Setter Property="BorderBrush" Value="#D0D7DE"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="#1C2430"/>
+        </Style>
+
+        <Style TargetType="CheckBox">
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="#364150"/>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="White" BorderBrush="#E4E8EE" BorderThickness="0,0,0,1">
+            <StackPanel>
+                <!-- 第一行：品牌 + 路径 + 操作 -->
+                <Grid Margin="14,9,14,7">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,14,0">
+                        <Border Background="#1C2430" CornerRadius="6" Width="27" Height="27">
+                            <TextBlock Text="▣" Foreground="White" FontSize="14" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel Margin="8,0,0,0" VerticalAlignment="Center">
+                            <TextBlock Text="CodeTree" FontWeight="Bold" FontSize="14" Foreground="#1C2430"/>
+                            <TextBlock Text="图形化工程树 · 编译诊断 · 影响分析" FontSize="10.5" Foreground="#6B7787"/>
+                        </StackPanel>
+                    </StackPanel>
+                    <TextBox x:Name="RootBox" Grid.Column="1" Width="430" ToolTip="工程根目录（包含 .slnx / .sln），回车或点「分析」"/>
+                    <Button x:Name="BrowseBtn" Grid.Column="2" Content="浏览…" Style="{StaticResource FlatBtn}" Margin="6,0,0,0" Height="30" Click="Browse_Click"/>
+                    <Button x:Name="AnalyzeBtn" Grid.Column="3" Content="分析" Style="{StaticResource PrimaryBtn}" Margin="6,0,0,0" Height="30" Click="Analyze_Click"/>
+                    <CheckBox x:Name="BuildCheck" Grid.Column="4" Content="运行构建" IsChecked="True" Margin="12,0,0,0"/>
+                    <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Border x:Name="BuildBadge" CornerRadius="9" Padding="9,3" Background="#EFF2F5">
+                            <TextBlock x:Name="BuildBadgeText" FontSize="11.5" FontWeight="SemiBold" Foreground="#6B7787" Text="未分析"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- 第二行：统计 + 图例 + 搜索 -->
+                <Border BorderBrush="#EEF1F5" BorderThickness="0,1,0,0" Padding="14,6">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock x:Name="StatsText" Grid.Column="0" VerticalAlignment="Center" FontSize="12" Foreground="#364150" Text="等待分析…"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                <Ellipse Width="8" Height="8" Fill="#CF222E" VerticalAlignment="Center"/>
+                                <TextBlock Text="错误" FontSize="11" Foreground="#6B7787" Margin="4,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                <Ellipse Width="8" Height="8" Fill="#C69026" VerticalAlignment="Center"/>
+                                <TextBlock Text="警告" FontSize="11" Foreground="#6B7787" Margin="4,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                <Ellipse Width="8" Height="8" Fill="#BC4C00" VerticalAlignment="Center"/>
+                                <TextBlock Text="受影响" FontSize="11" Foreground="#6B7787" Margin="4,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                <Rectangle Width="9" Height="9" Fill="#DEF0FF" Stroke="#0969DA" StrokeThickness="1" VerticalAlignment="Center"/>
+                                <TextBlock Text="改动" FontSize="11" Foreground="#6B7787" Margin="4,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                <Ellipse Width="8" Height="8" Fill="#0969DA" VerticalAlignment="Center"/>
+                                <TextBlock Text="调用者" FontSize="11" Foreground="#6B7787" Margin="4,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Margin="0,0,12,0">
+                                <Ellipse Width="8" Height="8" Fill="#0F766E" VerticalAlignment="Center"/>
+                                <TextBlock Text="被调用" FontSize="11" Foreground="#6B7787" Margin="4,0,0,0"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="✓" FontSize="11" Foreground="#1A7F37" FontWeight="Bold" VerticalAlignment="Center"/>
+                                <TextBlock Text="已审" FontSize="11" Foreground="#6B7787" Margin="4,0,0,0"/>
+                            </StackPanel>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+                            <CheckBox x:Name="FocusCheck" Content="聚焦所选（淡化无关）" IsChecked="True"/>
+                            <TextBlock Text="搜索" FontSize="11.5" Foreground="#6B7787" VerticalAlignment="Center" Margin="12,0,4,0"/>
+                            <TextBox x:Name="SearchBox" Width="170" Height="26" Padding="6,0,0,0" ToolTip="输入函数 / 类型 / 文件名，回车或点「查找下一个」循环定位"/>
+                            <Button Content="查找下一个" Style="{StaticResource FlatBtn}" Margin="5,0,0,0" Padding="8,3" Click="Search_Click"/>
+                            <TextBlock x:Name="SearchInfo" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="11" Foreground="#6B7787"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- 第三行：预设 + 画布工具 -->
+                <Border BorderBrush="#EEF1F5" BorderThickness="0,1,0,0" Padding="14,5">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <TextBlock x:Name="ZoomText" Text="缩放 100%" FontSize="11.5" Foreground="#6B7787" Margin="14,0,0,0" VerticalAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal">
+                            <Button Content="适应窗口" Style="{StaticResource FlatBtn}" Click="Fit_Click"/>
+                            <Button Content="100%" Style="{StaticResource FlatBtn}" Click="ResetZoom_Click" Margin="5,0,0,0"/>
+                            <Button Content="展开错误路径" Style="{StaticResource FlatBtn}" Click="ExpandErrors_Click" Margin="12,0,0,0"/>
+                            <Button Content="展开改动路径" Style="{StaticResource FlatBtn}" Click="ExpandChanged_Click" Margin="5,0,0,0"/>
+                            <Button Content="折叠到项目" Style="{StaticResource FlatBtn}" Click="Collapse_Click" Margin="5,0,0,0"/>
+                            <Button Content="全部展开" Style="{StaticResource FlatBtn}" Click="ExpandAll_Click" Margin="5,0,0,0"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </Border>
+
+        <!-- 主体：画布 + 详情 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="440"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Grid.Column="0" Margin="10" Background="White" CornerRadius="8" BorderBrush="#E4E8EE" BorderThickness="1" ClipToBounds="True">
+                <Grid>
+                    <local:TreeCanvas x:Name="Canvas"/>
+                    <Border HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="10" Background="#E6FFFFFF" CornerRadius="6" Padding="10,5" IsHitTestVisible="False">
+                        <TextBlock FontSize="11" Foreground="#6B7787"
+                                   Text="滚轮缩放 · 空白处拖动平移 · 单击枝干展开/折叠并看汇总 · 单击叶子看调用关联与审阅（蓝=调用者，青=被调用，橙=受影响，✎=改动，✓=已审）"/>
+                    </Border>
+                    <Border x:Name="EmptyHint" Background="#FAFBFD">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="CodeTree" FontSize="24" FontWeight="Bold" Foreground="#1C2430" HorizontalAlignment="Center"/>
+                            <TextBlock Text="选择 C# 工程根目录并点击「分析」" FontSize="13" Foreground="#6B7787" Margin="0,8,0,0" HorizontalAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="BusyOverlay" Background="#D9FFFFFF" Visibility="Collapsed">
+                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                            <TextBlock Text="正在分析…" FontSize="16" FontWeight="SemiBold" Foreground="#1C2430" HorizontalAlignment="Center"/>
+                            <TextBlock x:Name="BusyText" FontSize="12" Foreground="#6B7787" Margin="0,6,0,0" HorizontalAlignment="Center" TextWrapping="Wrap" MaxWidth="600" TextAlignment="Center"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Background="#FBFCFD" BorderBrush="#E4E8EE" BorderThickness="1,0,0,0">
+                <ScrollViewer x:Name="DetailScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="16,14,16,26">
+                    <StackPanel x:Name="DetailPanel"/>
+                </ScrollViewer>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

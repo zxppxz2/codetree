@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>CodeTree</AssemblyName>
+    <RootNamespace>CodeTree</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\codetree-core\CodeTree.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="viewer/template.html">
+      <CopyToOutputDirectory>Always</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+  <ItemGroup>
+    <!-- codetree/demo 下是演示副本，不属于本工具本身的源码 -->
+    <Compile Remove="demo/**" />
+    <EmbeddedResource Remove="demo/**" />
+    <Content Remove="demo/**" />
+    <None Remove="demo/**" />
+  </ItemGroup>
+</Project>

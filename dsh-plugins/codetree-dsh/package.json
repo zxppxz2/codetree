@@ -1,0 +1,31 @@
+{
+  "name": "codetree-dsh-plugin",
+  "version": "0.2.0",
+  "private": true,
+  "description": "CodeTree C# analysis for DeepSeek Harness: compiler diagnostics, Roslyn semantic call graph, git diff/impact, tests, hotspots, review state, plus read-only follow-up queries.",
+  "type": "module",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./docs/DETAIL.md": "./docs/DETAIL.md",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "bin/codetree-cli.exe"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": "^0.3.0-rc.2"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "CodeTree C# analysis",
+    "description": "Analyzes C# solutions with CodeTree: compiler diagnostics, Roslyn semantic call graph, git diff impact, test mapping, hotspots and review state. Registers codetree_analyze and codetree_query tools.",
+    "detail": "docs/DETAIL.md"
+  }
+}

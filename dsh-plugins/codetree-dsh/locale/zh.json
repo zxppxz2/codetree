@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "CodeTree C# 工程分析",
+    "description": "用 CodeTree 分析 C# 解决方案：编译诊断、Roslyn 语义调用图、git diff 影响范围、测试映射、热点与审阅状态。注册 codetree_analyze 与 codetree_query 工具。",
+    "detail": "docs/DETAIL.md"
+  }
+}
